@@ -363,6 +363,29 @@ a {
   text-overflow: ellipsis;
 }
 
+.search-trigger-bar input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.search-trigger-bar input::placeholder {
+  color: var(--secondary);
+}
+
+.search-trigger-bar:focus-within {
+  border-color: var(--blue);
+  background: var(--surface);
+}
+
+.mobile-inline-search {
+  display: none;
+}
+
 .kbd-hint {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
@@ -1461,6 +1484,9 @@ input[type="range"].scrubber::-webkit-slider-thumb {
   }
   .mobile-search-btn {
     display: inline-flex;
+  }
+  .mobile-inline-search {
+    display: block;
   }
   .main-canvas {
     padding: 16px 16px 24px;

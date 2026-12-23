@@ -17,7 +17,7 @@ import {
   renderDonateView,
   renderSavedView,
   renderMoreView,
-  renderSearchOverlay,
+  renderInlineSearchView,
   renderSearchResultsHTML,
 } from "./views/pages.js";
 import { LINKS } from "./config/links.js";
@@ -164,7 +164,15 @@ function render() {
   ];
 
   let pageHtml = "";
-  if (ui.tab === "home") {
+  if (ui.showSearch) {
+    pageHtml = renderInlineSearchView({
+      catalog,
+      lang,
+      t,
+      searchQuery: ui.searchQuery,
+      searchScope: ui.searchScope,
+    });
+  } else if (ui.tab === "home") {
     pageHtml = renderHomeView({ catalog, lang, t, langFilter: ui.langFilter, homeLimit: ui.homeLimit });
   } else if (ui.tab === "series") {
     pageHtml = renderSeriesView({
@@ -191,7 +199,7 @@ function render() {
   root.innerHTML = `
     <div class="app-shell">
       <div class="app-body">
-        <!-- Desktop Sidebar (64px flush brand header matching top-header) -->
+        <!-- Desktop Sidebar (64px flush brand header matching top-header; clean 5-item nav only) -->
         <aside class="sidebar" aria-label="Sidebar navigation">
           <div class="sidebar-brand" data-action="nav" data-tab="home">
             <img src="./icons/avatar.jpg" alt="Rabbi Lavian" class="brand-avatar" />
@@ -204,7 +212,7 @@ function render() {
           <div class="sidebar-scroll">
             <nav class="nav-list" aria-label="Main navigation">
               ${navItems.map((n) => {
-                const active = ui.tab === n.id && !ui.selectedSeriesId && !ui.selectedTopicId;
+                const active = !ui.showSearch && ui.tab === n.id && !ui.selectedSeriesId && !ui.selectedTopicId;
                 return `
                   <button type="button" class="nav-btn ${active ? "active" : ""}" data-action="nav" data-tab="${n.id}">
                     ${n.icon}
@@ -214,26 +222,13 @@ function render() {
               }).join("")}
             </nav>
 
-            <div class="sidebar-section">
-              <div class="sidebar-label">${esc(t("library"))}</div>
-              ${catalog.playlists.map((s) => `
-                <button type="button" class="library-btn ${ui.selectedSeriesId === s.id ? "active" : ""}" data-action="open-series" data-id="${esc(s.id)}">
-                  <span class="library-name">
-                    <span class="library-dot" style="background:${esc(s.color)};"></span>
-                    <span>${esc(lang === "fa" && s.titleFa ? s.titleFa : s.title)}</span>
-                  </span>
-                  <span class="library-count">${esc(fmtNum(s.count, lang))}</span>
-                </button>
-              `).join("")}
-            </div>
-
             <div class="sidebar-footer">${esc(statsLabel)}</div>
           </div>
         </aside>
 
         <!-- Main Column -->
         <div class="main-col">
-          <!-- Flush 64px Top Header: Search prioritized, no dark mode icon -->
+          <!-- Flush 64px Top Header: Real inline Search input, no dark mode icon -->
           <header class="top-header">
             <div class="mobile-brand" data-action="nav" data-tab="home">
               <img src="./icons/avatar.jpg" alt="Rabbi Lavian" class="brand-avatar" style="width:34px; height:34px;" />
@@ -243,11 +238,20 @@ function render() {
               </div>
             </div>
 
-            <button type="button" class="search-trigger-bar" data-action="open-search" aria-label="${esc(t("searchLabel"))}">
+            <div class="search-trigger-bar">
               <span class="search-icon">${IC.search}</span>
-              <span class="search-trigger-text">${esc(t("searchPlaceholder"))}</span>
-              <kbd class="kbd-hint">/</kbd>
-            </button>
+              <input
+                id="global-search-input"
+                type="search"
+                value="${esc(ui.searchQuery)}"
+                placeholder="${esc(t("searchPlaceholder"))}"
+                autocomplete="off"
+                aria-label="${esc(t("searchLabel"))}"
+              />
+              ${ui.showSearch || ui.searchQuery
+                ? `<button type="button" class="icon-btn-subtle" style="width:26px; height:26px;" data-action="close-search" aria-label="Clear search">${IC.close}</button>`
+                : `<kbd class="kbd-hint">/</kbd>`}
+            </div>
 
             <div class="header-actions">
               <div class="lang-switch" role="group" aria-label="Language">
@@ -268,7 +272,7 @@ function render() {
       <!-- Mobile 5-Tab Bottom Bar (Donate right in the middle) -->
       <nav class="mobile-tab-bar" aria-label="Bottom navigation">
         ${navItems.map((n) => `
-          <button type="button" class="mobile-tab-btn ${ui.tab === n.id ? "active" : ""}" data-action="nav" data-tab="${n.id}">
+          <button type="button" class="mobile-tab-btn ${!ui.showSearch && ui.tab === n.id ? "active" : ""}" data-action="nav" data-tab="${n.id}">
             ${n.icon}
             <span>${esc(n.label)}</span>
           </button>
@@ -276,7 +280,6 @@ function render() {
       </nav>
 
       ${renderQueueDrawer({ lang, t, showQueue: ui.showQueue })}
-      ${renderSearchOverlay({ catalog, lang, t, showSearch: ui.showSearch, searchQuery: ui.searchQuery, searchScope: ui.searchScope })}
       ${renderFullPlayerModal({ lang, t, showFullPlayer: ui.showFullPlayer })}
     </div>
   `;
@@ -475,7 +478,12 @@ document.addEventListener("click", async (e) => {
     ui.showSearch = true;
     ui.showQueue = false;
     render();
-    setTimeout(() => document.getElementById("global-search-input")?.focus(), 20);
+    setTimeout(() => {
+      const mobileInput = document.getElementById("mobile-search-input");
+      const desktopInput = document.getElementById("global-search-input");
+      const el = window.innerWidth <= 820 ? (mobileInput || desktopInput) : (desktopInput || mobileInput);
+      el?.focus();
+    }, 20);
     return;
   }
 
@@ -489,7 +497,12 @@ document.addEventListener("click", async (e) => {
   if (action === "search-scope") {
     ui.searchScope = target.getAttribute("data-value");
     render();
-    setTimeout(() => document.getElementById("global-search-input")?.focus(), 10);
+    setTimeout(() => {
+      const el = window.innerWidth <= 820
+        ? document.getElementById("mobile-search-input")
+        : document.getElementById("global-search-input");
+      el?.focus();
+    }, 10);
     return;
   }
 
@@ -499,19 +512,31 @@ document.addEventListener("click", async (e) => {
   }
 });
 
-// Scrubber & Live Search Input handling
+// Scrubber & Live Inline Search Input handling
 document.addEventListener("input", (e) => {
   const target = e.target;
   if (target.matches('[data-el="player-range"], [data-el="full-range"]')) {
     player.seek(Number(target.value));
     return;
   }
-  if (target.id === "global-search-input" && ui.catalog) {
+  if ((target.id === "global-search-input" || target.id === "mobile-search-input") && ui.catalog) {
     ui.searchQuery = target.value;
-    const container = document.querySelector("#search-results-container .content-wrap");
-    if (container) {
+    const caret = target.selectionStart;
+    if (!ui.showSearch) {
+      ui.showSearch = true;
+      ui.showQueue = false;
+      render();
+      const refocused = document.getElementById(target.id);
+      if (refocused) {
+        refocused.focus();
+        try { refocused.setSelectionRange(caret, caret); } catch { /* ignore */ }
+      }
+      return;
+    }
+    const body = document.getElementById("search-results-body");
+    if (body) {
       const lang = library.lang;
-      container.innerHTML = renderSearchResultsHTML({
+      body.innerHTML = renderSearchResultsHTML({
         catalog: ui.catalog,
         lang,
         t: createTranslator(lang),

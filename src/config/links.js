@@ -13,8 +13,8 @@ export const LINKS = {
   emailDisplay: "rabbilavian18@yahoo.com",
   feedback: "mailto:designbydaniel@gmail.com?subject=Rabbi%20Lavian%20Web%20App",
   creditUrl: "https://designbydaniel.com",
-  // Set zelleEmail / paypal / taxNote once Rabbi Lavian confirms them; null hides that card automatically.
-  zelleEmail: null,
+  // Update zelleEmail / paypal / taxNote if Rabbi Lavian confirms different details.
+  zelleEmail: "rabbilavian18@yahoo.com",
   paypal: null,
   taxNote: null,
 };

@@ -541,28 +541,33 @@ export function renderSearchResultsHTML({ catalog, lang, t, query, scope }) {
   return html;
 }
 
-export function renderSearchOverlay({ catalog, lang, t, showSearch, searchQuery, searchScope }) {
-  if (!showSearch) return "";
+export function renderInlineSearchView({ catalog, lang, t, searchQuery, searchScope }) {
   return `
-    <div class="overlay-screen" role="dialog" aria-modal="true" aria-label="${esc(t("searchLabel"))}">
-      <div class="search-overlay-head">
+    <div class="content-wrap" id="search-results-container">
+      <div class="section-head" style="align-items:center;">
+        <div>
+          <h1 style="margin:0; font-size:24px; font-weight:800;">${esc(t("searchLabel"))}</h1>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="segmented" role="tablist">
+            <button type="button" class="${searchScope === "all" ? "active" : ""}" data-action="search-scope" data-value="all">${esc(t("searchScopeAll"))}</button>
+            <button type="button" class="${searchScope === "shiurim" ? "active" : ""}" data-action="search-scope" data-value="shiurim">${esc(t("searchScopeShiurim"))}</button>
+            <button type="button" class="${searchScope === "series" ? "active" : ""}" data-action="search-scope" data-value="series">${esc(t("searchScopeSeries"))}</button>
+          </div>
+          <button type="button" class="icon-btn-subtle" style="background:var(--surface-alt);" data-action="close-search" aria-label="Close search" title="Close">${IC.close}</button>
+        </div>
+      </div>
+
+      <!-- Mobile inline search box (visible when header input is collapsed on <=820px) -->
+      <div class="mobile-inline-search">
         <div class="search-input-wrap">
           <span style="color:var(--blue); display:flex;">${IC.search}</span>
-          <input id="global-search-input" type="search" value="${esc(searchQuery)}" placeholder="${esc(t("searchPlaceholder"))}" autocomplete="off" />
-        </div>
-        <button type="button" class="icon-btn-subtle" style="background:var(--surface-alt);" data-action="close-search" aria-label="Close search">${IC.close}</button>
-      </div>
-      <div style="padding:12px 20px 4px; flex-shrink:0;">
-        <div class="segmented">
-          <button type="button" class="${searchScope === "all" ? "active" : ""}" data-action="search-scope" data-value="all">${esc(t("searchScopeAll"))}</button>
-          <button type="button" class="${searchScope === "shiurim" ? "active" : ""}" data-action="search-scope" data-value="shiurim">${esc(t("searchScopeShiurim"))}</button>
-          <button type="button" class="${searchScope === "series" ? "active" : ""}" data-action="search-scope" data-value="series">${esc(t("searchScopeSeries"))}</button>
+          <input id="mobile-search-input" type="search" value="${esc(searchQuery)}" placeholder="${esc(t("searchPlaceholder"))}" autocomplete="off" />
         </div>
       </div>
-      <div id="search-results-container" class="main-canvas">
-        <div class="content-wrap">
-          ${renderSearchResultsHTML({ catalog, lang, t, query: searchQuery, scope: searchScope })}
-        </div>
+
+      <div id="search-results-body" style="display:flex; flex-direction:column; gap:20px;">
+        ${renderSearchResultsHTML({ catalog, lang, t, query: searchQuery, scope: searchScope })}
       </div>
     </div>
   `;
