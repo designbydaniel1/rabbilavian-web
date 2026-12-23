@@ -100,7 +100,6 @@ export function renderMobileMiniPlayer({ lang = "en", t }) {
       <button type="button" class="play-main-btn" style="width:36px; height:36px;" data-action="toggle-play" aria-label="${esc(player.isPlaying ? t("pause") : t("play"))}">
         ${player.isPlaying && player.isBuffering ? `<span class="spinner"></span>` : (player.isPlaying ? IC.pause(15) : IC.play(15))}
       </button>
-      <button type="button" class="skip-btn" data-action="skip" data-delta="30" aria-label="+30s">+30</button>
       <div class="mobile-mini-progress" data-el="mini-progress" style="width:${pct.toFixed(1)}%;"></div>
     </div>
   `;

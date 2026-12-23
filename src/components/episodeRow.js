@@ -73,8 +73,8 @@ export function renderArtworkBox(ep, cls = "ep-art") {
 
 /**
  * Clean flat list row modeled after Hashevaynu iOS:
- * 56px artwork · bold 2-line title · compact date/duration (+ tiny blue status icons) · PlayRing only.
- * Save and Queue actions live inside the player rather than cluttering rows.
+ * bold 2-line title · compact date/duration (+ tiny blue status icons) · PlayRing only.
+ * Thumbnails are hidden in list views (kept on playlists/series cards and player).
  */
 export function renderEpisodeRow(ep, { lang, t, sourceType = "feed", sourceId = "" }) {
   const isCurrent = player.current?.id === ep.id;
@@ -95,7 +95,6 @@ export function renderEpisodeRow(ep, { lang, t, sourceType = "feed", sourceId = 
       data-source-type="${esc(sourceType)}"
       data-source-id="${esc(sourceId)}"
     >
-      ${renderArtworkBox(ep, "ep-art")}
       <div class="ep-info">
         <div class="ep-title" dir="${rtlTitle ? "rtl" : "ltr"}" style="text-align:${lang === "fa" ? "right" : (rtlTitle ? "right" : "left")};">
           ${esc(title)}

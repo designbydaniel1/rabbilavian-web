@@ -174,28 +174,33 @@ export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedT
     return `
       <div class="content-wrap">
         <div>
-          <button type="button" class="text-link-blue" data-action="clear-subview">← ${esc(t("seriesTitle"))}</button>
+          <button type="button" class="back-nav-btn" data-action="clear-subview">
+            <span class="back-nav-arrow" aria-hidden="true">←</span>
+            <span>${esc(t("seriesTitle"))}</span>
+          </button>
         </div>
-        <section class="surface-card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
-          <div style="display:flex; align-items:center; gap:16px; min-width:0; flex:1;">
+        <section class="surface-card series-detail-card">
+          <div class="series-detail-top">
             <div class="hero-cover" style="width:76px; height:76px; background:${esc(s.color)};">
               ${s.artwork ? `<img src="${esc(s.artwork)}" alt="" />` : esc(s.badge || "RL")}
             </div>
-            <div style="min-width:0;">
-              <h1 style="margin:0; font-size:22px; font-weight:800;">${esc(seriesTitle(s, lang))}</h1>
+            <div style="min-width:0; flex:1;">
+              <h1 style="margin:0; font-size:22px; font-weight:800; line-height:1.25;">${esc(seriesTitle(s, lang))}</h1>
               <p style="margin:4px 0 0; font-size:13px; color:var(--secondary);">${esc(fmtNum(s.count, lang))} ${esc(t("shiurimUnit"))}</p>
-              ${first ? `
-                <button type="button" class="pill-btn pill-btn-blue" style="margin-top:10px;" data-action="play" data-id="${esc(first.id)}" data-source-type="series" data-source-id="${esc(s.id)}">
-                  ${IC.play(15)}
-                  <span>${esc(seriesOldestFirst ? t("playFromStart") : t("playLatest"))}</span>
-                </button>
-              ` : ""}
             </div>
           </div>
-          <button type="button" class="queue-pill" data-action="toggle-series-order">
-            ${IC.sort}
-            <span>${esc(seriesOldestFirst ? t("oldestFirst") : t("newestFirst"))}</span>
-          </button>
+          <div class="series-detail-actions">
+            ${first ? `
+              <button type="button" class="pill-btn pill-btn-blue" data-action="play" data-id="${esc(first.id)}" data-source-type="series" data-source-id="${esc(s.id)}">
+                ${IC.play(15)}
+                <span>${esc(seriesOldestFirst ? t("playFromStart") : t("playLatest"))}</span>
+              </button>
+            ` : ""}
+            <button type="button" class="queue-pill" data-action="toggle-series-order">
+              ${IC.sort}
+              <span>${esc(seriesOldestFirst ? t("oldestFirst") : t("newestFirst"))}</span>
+            </button>
+          </div>
         </section>
         <div class="episode-list">
           ${shown.map((ep) => renderEpisodeRow(ep, { lang, t, sourceType: "series", sourceId: s.id })).join("")}
@@ -217,7 +222,10 @@ export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedT
     return `
       <div class="content-wrap">
         <div>
-          <button type="button" class="text-link-blue" data-action="clear-subview">← ${esc(t("seriesTitle"))}</button>
+          <button type="button" class="back-nav-btn" data-action="clear-subview">
+            <span class="back-nav-arrow" aria-hidden="true">←</span>
+            <span>${esc(t("seriesTitle"))}</span>
+          </button>
         </div>
         <div class="section-head">
           <div>

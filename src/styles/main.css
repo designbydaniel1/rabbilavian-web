@@ -608,6 +608,7 @@ a {
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
   transition: transform 0.14s ease, opacity 0.14s ease;
   flex-shrink: 0;
 }
@@ -632,6 +633,48 @@ a {
   font-size: 13px;
   font-weight: 600;
   color: var(--blue);
+}
+
+.back-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue);
+  transition: opacity 0.15s ease;
+}
+
+.back-nav-btn:hover {
+  opacity: 0.82;
+}
+
+.back-nav-arrow {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.series-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.series-detail-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.series-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 /* Section Headers */
@@ -794,7 +837,7 @@ a {
   content: "";
   position: absolute;
   bottom: 0;
-  inset-inline-start: 76px;
+  inset-inline-start: 8px;
   inset-inline-end: 8px;
   height: 1px;
   background: var(--border);
