@@ -194,7 +194,7 @@ a {
 .brand-avatar {
   width: 38px;
   height: 38px;
-  border-radius: 999px;
+  border-radius: 10px;
   object-fit: cover;
   box-shadow: var(--shadow-sm);
   flex-shrink: 0;
@@ -1062,10 +1062,25 @@ a {
 
 /* Cards & Forms (Donate, More, Saved) */
 .card-stack {
+  width: 100%;
   max-width: 680px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.card-stack-wide {
+  max-width: 920px;
+}
+
+.saved-stack {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .surface-card {
@@ -1088,6 +1103,12 @@ a {
   justify-content: center;
   gap: 8px;
   transition: opacity 0.15s ease;
+}
+
+.btn-primary-full.btn-half {
+  width: 50%;
+  max-width: 320px;
+  align-self: flex-start;
 }
 
 .btn-primary-full:hover {
@@ -1134,6 +1155,20 @@ a {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-sm);
+}
+
+.more-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.more-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
 }
 
 .more-group {
@@ -1731,5 +1766,15 @@ input[type="range"].scrubber::-webkit-slider-thumb {
   .queue-drawer {
     bottom: 132px;
     inset-inline-end: 12px;
+  }
+  .more-groups-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .btn-primary-full.btn-half {
+    width: 100%;
+    max-width: none;
   }
 }
