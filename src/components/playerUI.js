@@ -96,7 +96,6 @@ export function renderMobileMiniPlayer({ lang = "en", t }) {
       ${renderArtworkBox(ep, "ep-art ep-art-sm")}
       <div style="flex:1; min-width:0;">
         <div class="player-track-title" dir="${lang === "fa" || isRtlText(title) ? "rtl" : "ltr"}">${esc(title)}</div>
-        <div class="player-track-sub">${esc(t("brand"))} · ${rateText(player.rate)}</div>
       </div>
       <button type="button" class="play-main-btn" style="width:36px; height:36px;" data-action="toggle-play" aria-label="${esc(player.isPlaying ? t("pause") : t("play"))}">
         ${player.isPlaying && player.isBuffering ? `<span class="spinner"></span>` : (player.isPlaying ? IC.pause(15) : IC.play(15))}
