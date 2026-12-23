@@ -5,7 +5,12 @@ import { displayEpisodeTitle } from "../i18n/titleTranslator.js";
 import { renderEpisodeRow, renderPlayRingButton, renderArtworkBox } from "../components/episodeRow.js";
 import { library } from "../services/library.js";
 import { player } from "../services/player.js";
-import { LINKS } from "../config/links.js";
+import { LINKS, DEFAULT_AVATAR_URL } from "../config/links.js";
+
+function thumbImg(src, lazy = false) {
+  const url = src || DEFAULT_AVATAR_URL;
+  return `<img src="${esc(url)}" onerror="this.onerror=null;this.src='./icons/avatar.jpg'" alt=""${lazy ? ` loading="lazy"` : ""} />`;
+}
 
 function seriesTitle(s, lang) {
   return lang === "fa" && s.titleFa ? s.titleFa : s.title;
@@ -44,7 +49,7 @@ export function renderHomeView({ catalog, lang, t, homeLimit }) {
             </div>
             <div class="hero-main">
               <div class="hero-cover" style="background:rgba(255,255,255,0.12);">
-                <img src="${esc(latest.artwork || "./icons/avatar.jpg")}" alt="Rabbi Lavian" />
+                ${thumbImg(latest.artwork)}
               </div>
               <h1 class="hero-title" dir="${lang === "fa" || isRtlText(latestTitle) ? "rtl" : "ltr"}">${esc(latestTitle)}</h1>
             </div>
@@ -69,7 +74,7 @@ export function renderHomeView({ catalog, lang, t, homeLimit }) {
             </div>
             <div class="hero-main">
               <div class="hero-cover" style="background:${esc(featured.color)};">
-                ${featured.artwork ? `<img src="${esc(featured.artwork)}" alt="" />` : esc(featured.badge || "RL")}
+                ${thumbImg(featured.artwork)}
               </div>
               <div style="min-width:0; flex:1;">
                 <h2 class="hero-title">${esc(seriesTitle(featured, lang))}</h2>
@@ -132,7 +137,7 @@ export function renderHomeView({ catalog, lang, t, homeLimit }) {
           ${catalog.playlists.slice(0, 8).map((s) => `
             <button type="button" class="series-card" data-action="open-series" data-id="${esc(s.id)}">
               <div class="series-tile-icon" style="background:${esc(s.color)};">
-                ${s.artwork ? `<img src="${esc(s.artwork)}" alt="" loading="lazy" />` : esc(s.badge || "RL")}
+                ${thumbImg(s.artwork, true)}
               </div>
               <div>
                 <div class="series-card-title">${esc(seriesTitle(s, lang))}</div>
@@ -182,7 +187,7 @@ export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedT
         <section class="surface-card series-detail-card">
           <div class="series-detail-top">
             <div class="hero-cover" style="width:76px; height:76px; background:${esc(s.color)};">
-              ${s.artwork ? `<img src="${esc(s.artwork)}" alt="" />` : esc(s.badge || "RL")}
+              ${thumbImg(s.artwork)}
             </div>
             <div style="min-width:0; flex:1;">
               <h1 style="margin:0; font-size:22px; font-weight:800; line-height:1.25;">${esc(seriesTitle(s, lang))}</h1>
@@ -255,7 +260,7 @@ export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedT
         ${catalog.playlists.map((s) => `
           <button type="button" class="series-card" data-action="open-series" data-id="${esc(s.id)}">
             <div class="series-tile-icon" style="background:${esc(s.color)}; width:60px; height:60px; font-size:19px;">
-              ${s.artwork ? `<img src="${esc(s.artwork)}" alt="" loading="lazy" />` : esc(s.badge || "RL")}
+              ${thumbImg(s.artwork, true)}
             </div>
             <div>
               <div class="series-card-title">${esc(seriesTitle(s, lang))}</div>
@@ -566,7 +571,7 @@ export function renderSearchResultsHTML({ catalog, lang, t, query, scope }) {
         <div class="series-strip">
           ${matchedSeries.map((s) => `
             <button type="button" class="series-card" data-action="open-series" data-id="${esc(s.id)}">
-              <div class="series-tile-icon" style="background:${esc(s.color)};">${esc(s.badge || "RL")}</div>
+              <div class="series-tile-icon" style="background:${esc(s.color)};">${thumbImg(s.artwork, true)}</div>
               <div>
                 <div class="series-card-title">${esc(seriesTitle(s, lang))}</div>
                 <div class="series-card-sub">${esc(fmtNum(s.count, lang))} ${esc(t("shiurimUnit"))}</div>

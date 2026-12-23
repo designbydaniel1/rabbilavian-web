@@ -23,3 +23,6 @@ export const LINKS = {
   paypal: "https://www.paypal.com/paypalme/rabbilavian",
   taxNote: null,
 };
+
+export const DEFAULT_AVATAR_URL = "https://i1.sndcdn.com/avatars-kN6ty8JzLwSAqZN0-PhG9Hg-t1080x1080.jpg";
+

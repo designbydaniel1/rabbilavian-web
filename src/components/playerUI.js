@@ -8,6 +8,7 @@ import { renderArtworkBox } from "./episodeRow.js";
 import { player } from "../services/player.js";
 import { library } from "../services/library.js";
 import { downloads } from "../services/downloads.js";
+import { DEFAULT_AVATAR_URL } from "../config/links.js";
 
 const UP_NEXT_LIMIT = 8;
 
@@ -166,13 +167,7 @@ export function renderFullPlayerModal({ lang, t, showFullPlayer }) {
       <div class="full-player-body">
         <div class="full-player-layout">
           <div class="full-player-art" style="background:${esc(ep.color || "#12264A")};">
-            ${ep.artwork
-              ? `<img src="${esc(ep.artwork)}" alt="" style="width:100%; height:100%; object-fit:cover;" />`
-              : `
-                <img src="./icons/avatar.jpg" alt="Rabbi Lavian" style="width:96px; height:96px; border-radius:999px; object-fit:cover; border:3px solid rgba(255,255,255,0.35); margin-bottom:14px;" />
-                <div style="font-size:20px; font-weight:800;">${esc(t("brand"))}</div>
-                <div style="font-size:12px; opacity:0.86; margin-top:4px;">${esc(fmtDate(ep.date || ep.uploaded, lang))} · ${esc(langLabel(ep.lang))}</div>
-              `}
+            <img src="${esc(ep.artwork || DEFAULT_AVATAR_URL)}" onerror="this.onerror=null;this.src='./icons/avatar.jpg'" alt="Rabbi Lavian" style="width:100%; height:100%; object-fit:cover;" />
           </div>
 
           <div class="full-player-controls">

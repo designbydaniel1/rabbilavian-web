@@ -5,6 +5,7 @@ import { displayEpisodeTitle } from "../i18n/titleTranslator.js";
 import { library } from "../services/library.js";
 import { downloads } from "../services/downloads.js";
 import { player } from "../services/player.js";
+import { DEFAULT_AVATAR_URL } from "../config/links.js";
 
 /**
  * Circular Play/Pause button with a clockwise brand-blue progress arc around it
@@ -65,10 +66,8 @@ export function renderPlayRingButton(ep, { size = 42, strokeWidth = 3, sourceTyp
 }
 
 export function renderArtworkBox(ep, cls = "ep-art") {
-  if (ep.artwork) {
-    return `<div class="${cls}" style="background:${esc(ep.color || "#0062E4")};"><img src="${esc(ep.artwork)}" alt="" loading="lazy" /></div>`;
-  }
-  return `<div class="${cls}" style="background:${esc(ep.color || "#0062E4")};">${esc(ep.badge || "RL")}</div>`;
+  const src = ep?.artwork || DEFAULT_AVATAR_URL;
+  return `<div class="${cls}" style="background:${esc(ep?.color || "#0062E4")};"><img src="${esc(src)}" onerror="this.onerror=null;this.src='./icons/avatar.jpg'" alt="" loading="lazy" /></div>`;
 }
 
 /**
