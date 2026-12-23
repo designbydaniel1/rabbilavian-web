@@ -198,23 +198,24 @@ function render() {
 
   root.innerHTML = `
     <div class="app-shell">
+      <a href="#main-content" class="skip-link">${esc(lang === "fa" ? "رفتن به محتوای اصلی" : "Skip to main content")}</a>
       <div class="app-body">
         <!-- Desktop Sidebar (64px flush brand header matching top-header; clean 5-item nav only) -->
         <aside class="sidebar" aria-label="Sidebar navigation">
-          <div class="sidebar-brand" data-action="nav" data-tab="home">
-            <img src="./icons/avatar.jpg" alt="Rabbi Lavian" class="brand-avatar" />
+          <button type="button" class="sidebar-brand" data-action="nav" data-tab="home" aria-label="${esc(t("brand"))}">
+            <img src="./icons/avatar.jpg" alt="" class="brand-avatar" />
             <div class="brand-text">
               <div class="brand-title">${esc(t("brand"))}</div>
               <div class="brand-sub">${esc(t("brandSub"))}</div>
             </div>
-          </div>
+          </button>
 
           <div class="sidebar-scroll">
             <nav class="nav-list" aria-label="Main navigation">
               ${navItems.map((n) => {
                 const active = !ui.showSearch && ui.tab === n.id && !ui.selectedSeriesId && !ui.selectedTopicId;
                 return `
-                  <button type="button" class="nav-btn ${active ? "active" : ""}" data-action="nav" data-tab="${n.id}">
+                  <button type="button" class="nav-btn ${active ? "active" : ""}" data-action="nav" data-tab="${n.id}" ${active ? 'aria-current="page"' : ""}>
                     ${n.icon}
                     <span>${esc(n.label)}</span>
                   </button>
@@ -230,16 +231,16 @@ function render() {
         <div class="main-col">
           <!-- Flush 64px Top Header: Real inline Search input, no dark mode icon -->
           <header class="top-header">
-            <div class="mobile-brand" data-action="nav" data-tab="home">
-              <img src="./icons/avatar.jpg" alt="Rabbi Lavian" class="brand-avatar" style="width:34px; height:34px;" />
+            <button type="button" class="mobile-brand" data-action="nav" data-tab="home" aria-label="${esc(t("brand"))}">
+              <img src="./icons/avatar.jpg" alt="" class="brand-avatar" style="width:34px; height:34px;" />
               <div class="brand-text">
                 <div class="brand-title">${esc(t("brand"))}</div>
                 <div class="brand-sub" style="font-size:11px;">${esc(statsLabel)}</div>
               </div>
-            </div>
+            </button>
 
             <div class="search-trigger-bar">
-              <span class="search-icon">${IC.search}</span>
+              <span class="search-icon" aria-hidden="true">${IC.search}</span>
               <input
                 id="global-search-input"
                 type="search"
@@ -250,19 +251,19 @@ function render() {
               />
               ${ui.showSearch || ui.searchQuery
                 ? `<button type="button" class="icon-btn-subtle" style="width:26px; height:26px;" data-action="close-search" aria-label="Clear search">${IC.close}</button>`
-                : `<kbd class="kbd-hint">/</kbd>`}
+                : `<kbd class="kbd-hint" aria-hidden="true">/</kbd>`}
             </div>
 
             <div class="header-actions">
               <div class="lang-switch" role="group" aria-label="Language">
-                <button type="button" class="${lang === "en" ? "active" : ""}" data-action="set-lang" data-value="en">EN</button>
-                <button type="button" class="${lang === "fa" ? "active" : ""}" data-action="set-lang" data-value="fa">فارسی</button>
+                <button type="button" class="${lang === "en" ? "active" : ""}" data-action="set-lang" data-value="en" aria-pressed="${lang === "en"}">EN</button>
+                <button type="button" class="${lang === "fa" ? "active" : ""}" data-action="set-lang" data-value="fa" aria-pressed="${lang === "fa"}">فارسی</button>
               </div>
               <button type="button" class="mobile-search-btn" data-action="open-search" aria-label="${esc(t("searchLabel"))}">${IC.search}</button>
             </div>
           </header>
 
-          <main class="main-canvas">${pageHtml}</main>
+          <main id="main-content" class="main-canvas" tabindex="-1">${pageHtml}</main>
         </div>
       </div>
 
@@ -271,12 +272,15 @@ function render() {
 
       <!-- Mobile 5-Tab Bottom Bar (Donate right in the middle) -->
       <nav class="mobile-tab-bar" aria-label="Bottom navigation">
-        ${navItems.map((n) => `
-          <button type="button" class="mobile-tab-btn ${!ui.showSearch && ui.tab === n.id ? "active" : ""}" data-action="nav" data-tab="${n.id}">
-            ${n.icon}
-            <span>${esc(n.label)}</span>
-          </button>
-        `).join("")}
+        ${navItems.map((n) => {
+          const active = !ui.showSearch && ui.tab === n.id;
+          return `
+            <button type="button" class="mobile-tab-btn ${active ? "active" : ""}" data-action="nav" data-tab="${n.id}" ${active ? 'aria-current="page"' : ""}>
+              ${n.icon}
+              <span>${esc(n.label)}</span>
+            </button>
+          `;
+        }).join("")}
       </nav>
 
       ${renderQueueDrawer({ lang, t, showQueue: ui.showQueue })}

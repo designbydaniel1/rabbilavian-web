@@ -134,7 +134,7 @@ export function renderHomeView({ catalog, lang, t, homeLimit }) {
           <button type="button" class="text-link-blue" data-action="nav" data-tab="series">${esc(t("seeAll"))} (${esc(fmtNum(catalog.playlists.length, lang))})</button>
         </div>
         <div class="series-strip series-strip-scroll">
-          ${catalog.playlists.slice(0, 8).map((s) => `
+          ${catalog.playlists.slice(0, 6).map((s) => `
             <button type="button" class="series-card" data-action="open-series" data-id="${esc(s.id)}">
               <div class="series-tile-icon" style="background:${esc(s.color)};">
                 ${thumbImg(s.artwork, true)}
@@ -313,7 +313,7 @@ export function renderDonateView({ t }) {
             <div style="font-size:16px; font-weight:700;">${esc(t("paypalTitle"))}</div>
             <div style="font-size:12px; color:var(--secondary);">${esc(t("paypalSub"))}</div>
             <p style="margin:0; font-size:13px; color:var(--secondary);">${esc(t("paypalNote"))}</p>
-            <a href="${esc(LINKS.paypal)}" target="_blank" rel="noopener noreferrer" class="btn-secondary-full">${esc(t("donatePaypal"))}</a>
+            <a href="${esc(LINKS.paypal)}" target="_blank" rel="noopener noreferrer" class="btn-primary-full">${esc(t("donatePaypal"))}</a>
           </div>
         ` : ""}
 

@@ -41,13 +41,15 @@ class LibraryStore {
     }
   }
 
-  _save() {
+  _save(silent = false) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
     } catch {
       // Ignore quota errors in private browsing
     }
-    this.listeners.forEach((fn) => fn());
+    if (!silent) {
+      this.listeners.forEach((fn) => fn());
+    }
   }
 
   subscribe(fn) {
@@ -129,13 +131,14 @@ class LibraryStore {
       this.markFinished(id, true);
       return;
     }
+    const wasFinished = this.isFinished(id);
     this.data.finished = this.data.finished.filter((x) => x !== id);
     this.data.positions[id] = {
       time: Math.floor(time),
       duration: Math.floor(duration || 0),
       updated: Date.now(),
     };
-    this._save();
+    this._save(!wasFinished);
   }
 
   /** Returns null if untouched, 1 if finished, or 0..1 fraction if started */
