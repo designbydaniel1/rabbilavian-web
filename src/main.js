@@ -267,7 +267,7 @@ function render() {
       </div>
 
       ${renderDesktopPlayerBar({ lang, t, showQueue: ui.showQueue })}
-      ${renderMobileMiniPlayer({ t })}
+      ${renderMobileMiniPlayer({ lang, t })}
 
       <!-- Mobile 5-Tab Bottom Bar (Donate right in the middle) -->
       <nav class="mobile-tab-bar" aria-label="Bottom navigation">

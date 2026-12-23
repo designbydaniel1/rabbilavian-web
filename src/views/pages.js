@@ -1,6 +1,7 @@
-// All 5 primary views (Shiurim, Series, Donate, Saved, More) + Global Search Overlay
+// All 5 primary views (Shiurim, Series, Donate, Saved, More) + Inline Search View
 
 import { IC, esc, fmtDate, fmtMins, fmtNum, isRtlText } from "../components/icons.js";
+import { displayEpisodeTitle } from "../i18n/titleTranslator.js";
 import { renderEpisodeRow, renderPlayRingButton, renderArtworkBox } from "../components/episodeRow.js";
 import { library } from "../services/library.js";
 import { player } from "../services/player.js";
@@ -14,36 +15,20 @@ function topicTitle(tp, lang) {
   return lang === "fa" && tp.nameFa ? tp.nameFa : tp.name;
 }
 
-function renderLangFilters(activeFilter, t) {
-  const opts = [
-    ["all", t("langAll")],
-    ["fa", t("langFa")],
-    ["en", t("langEn")],
-    ["he", t("langHe")],
-  ];
-  return `
-    <div class="filter-pills" role="group" aria-label="Language filter">
-      ${opts.map(([code, label]) => `
-        <button type="button" class="filter-pill ${activeFilter === code ? "active" : ""}" data-action="lang-filter" data-value="${code}">${esc(label)}</button>
-      `).join("")}
-    </div>
-  `;
-}
-
-export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
+export function renderHomeView({ catalog, lang, t, homeLimit }) {
   const latest = catalog.episodes[0];
+  const latestTitle = latest ? displayEpisodeTitle(latest, lang) : "";
   const latestPlaying = latest && player.current?.id === latest.id && player.isPlaying;
 
   const featured = catalog.featuredPlaylist;
   const featuredFirst = featured?.episodes[0] || latest;
+  const featuredFirstTitle = featuredFirst ? displayEpisodeTitle(featuredFirst, lang) : "";
   const featuredPlaying = featuredFirst && player.current?.id === featuredFirst.id && player.isPlaying;
 
   // Dedicated Continue Listening row: ONLY shown when user has unfinished shiurim!
-  const started = library.continueListening(catalog.byId, 3);
+  const started = library.continueListening(catalog.byId, 6);
 
-  const feedPool = langFilter === "all"
-    ? catalog.episodes
-    : catalog.episodes.filter((e) => e.lang === langFilter);
+  const feedPool = catalog.episodes;
   const shownEpisodes = feedPool.slice(0, homeLimit);
   const hasMore = shownEpisodes.length < feedPool.length;
 
@@ -61,7 +46,7 @@ export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
               <div class="hero-cover" style="background:rgba(255,255,255,0.12);">
                 <img src="${esc(latest.artwork || "./icons/avatar.jpg")}" alt="Rabbi Lavian" />
               </div>
-              <h1 class="hero-title" dir="${isRtlText(latest.title) ? "rtl" : "ltr"}">${esc(latest.title)}</h1>
+              <h1 class="hero-title" dir="${lang === "fa" || isRtlText(latestTitle) ? "rtl" : "ltr"}">${esc(latestTitle)}</h1>
             </div>
             <div class="hero-footer">
               <span class="hero-speaker">${esc(t("brand"))}</span>
@@ -88,7 +73,7 @@ export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
               </div>
               <div style="min-width:0; flex:1;">
                 <h2 class="hero-title">${esc(seriesTitle(featured, lang))}</h2>
-                ${featuredFirst ? `<div class="hero-subtitle" dir="${isRtlText(featuredFirst.title) ? "rtl" : "ltr"}">${esc(featuredFirst.title)}</div>` : ""}
+                ${featuredFirst ? `<div class="hero-subtitle" dir="${lang === "fa" || isRtlText(featuredFirstTitle) ? "rtl" : "ltr"}">${esc(featuredFirstTitle)}</div>` : ""}
               </div>
             </div>
             <div class="hero-footer">
@@ -104,7 +89,7 @@ export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
         ` : ""}
       </section>
 
-      <!-- Dedicated Continue Listening Row (above Series; completely hidden when empty) -->
+      <!-- Dedicated Continue Listening Row (above Series; horizontally scrollable on mobile; hidden when empty) -->
       ${started.length > 0 ? `
         <section aria-label="${esc(t("continueListening"))}">
           <div class="section-head">
@@ -115,6 +100,8 @@ export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
           </div>
           <div class="continue-grid">
             ${started.map((ep) => {
+              const title = displayEpisodeTitle(ep, lang);
+              const rtlTitle = lang === "fa" || isRtlText(title);
               const prog = player.current?.id === ep.id && (player.duration || ep.duration)
                 ? player.currentTime / (player.duration || ep.duration)
                 : (library.progress(ep) || 0);
@@ -124,10 +111,10 @@ export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
                 <article class="continue-card" data-action="play" data-id="${esc(ep.id)}" data-source-type="feed">
                   ${renderArtworkBox(ep, "ep-art")}
                   <div class="ep-info">
-                    <div class="ep-title" dir="${isRtlText(ep.title) ? "rtl" : "ltr"}" style="text-align:${lang === "fa" ? "right" : (isRtlText(ep.title) ? "right" : "left")};">${esc(ep.title)}</div>
+                    <div class="ep-title" dir="${rtlTitle ? "rtl" : "ltr"}" style="text-align:${lang === "fa" ? "right" : (rtlTitle ? "right" : "left")};">${esc(title)}</div>
                     <div class="ep-meta">${esc(fmtDate(ep.date || ep.uploaded, lang))} · ${esc(fmtNum(remMin, lang))} ${esc(t("leftUnit"))}</div>
                   </div>
-                  ${renderPlayRingButton(ep, { size: 42, strokeWidth: 3.5, sourceType: "feed", t })}
+                  ${renderPlayRingButton(ep, { size: 42, strokeWidth: 3.5, sourceType: "feed", t, lang })}
                 </article>
               `;
             }).join("")}
@@ -135,14 +122,14 @@ export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
         </section>
       ` : ""}
 
-      <!-- Series Strip -->
+      <!-- Series Strip (horizontally scrollable on mobile) -->
       <section aria-label="${esc(t("seriesTitle"))}">
         <div class="section-head">
           <h2 class="section-title">${esc(t("seriesTitle"))}</h2>
           <button type="button" class="text-link-blue" data-action="nav" data-tab="series">${esc(t("seeAll"))} (${esc(fmtNum(catalog.playlists.length, lang))})</button>
         </div>
-        <div class="series-strip">
-          ${catalog.playlists.slice(0, 5).map((s) => `
+        <div class="series-strip series-strip-scroll">
+          ${catalog.playlists.slice(0, 8).map((s) => `
             <button type="button" class="series-card" data-action="open-series" data-id="${esc(s.id)}">
               <div class="series-tile-icon" style="background:${esc(s.color)};">
                 ${s.artwork ? `<img src="${esc(s.artwork)}" alt="" loading="lazy" />` : esc(s.badge || "RL")}
@@ -156,16 +143,15 @@ export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
         </div>
       </section>
 
-      <!-- Latest Shiurim + Language Filter Pills -->
+      <!-- Latest Shiurim — Hashevaynu flat list view -->
       <section aria-label="${esc(t("latestShiurim"))}">
         <div class="section-head">
           <div class="section-title-group">
             <h2 class="section-title">${esc(t("latestShiurim"))}</h2>
-            <span class="section-note">${esc(fmtNum(feedPool.length, lang))} ${esc(t("shiurimUnit"))}</span>
           </div>
-          ${renderLangFilters(langFilter, t)}
+          <span class="section-note">${esc(t("last30"))}</span>
         </div>
-        <div class="episode-grid">
+        <div class="episode-list">
           ${shownEpisodes.map((ep) => renderEpisodeRow(ep, { lang, t, sourceType: "feed" })).join("")}
         </div>
         ${hasMore ? `
@@ -178,12 +164,11 @@ export function renderHomeView({ catalog, lang, t, langFilter, homeLimit }) {
   `;
 }
 
-export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedTopicId, seriesOldestFirst, langFilter, detailLimit }) {
+export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedTopicId, seriesOldestFirst, detailLimit }) {
   if (selectedSeriesId) {
     const s = catalog.playlistById.get(selectedSeriesId);
     if (!s) return `<div class="content-wrap"><p>${esc(t("noResults"))}</p></div>`;
-    let eps = seriesOldestFirst ? [...s.episodes].reverse() : s.episodes;
-    if (langFilter !== "all") eps = eps.filter((e) => e.lang === langFilter);
+    const eps = seriesOldestFirst ? [...s.episodes].reverse() : s.episodes;
     const shown = eps.slice(0, detailLimit);
     const first = eps[0];
     return `
@@ -207,15 +192,12 @@ export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedT
               ` : ""}
             </div>
           </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-            ${renderLangFilters(langFilter, t)}
-            <button type="button" class="queue-pill" data-action="toggle-series-order">
-              ${IC.sort}
-              <span>${esc(seriesOldestFirst ? t("oldestFirst") : t("newestFirst"))}</span>
-            </button>
-          </div>
+          <button type="button" class="queue-pill" data-action="toggle-series-order">
+            ${IC.sort}
+            <span>${esc(seriesOldestFirst ? t("oldestFirst") : t("newestFirst"))}</span>
+          </button>
         </section>
-        <div class="episode-grid">
+        <div class="episode-list">
           ${shown.map((ep) => renderEpisodeRow(ep, { lang, t, sourceType: "series", sourceId: s.id })).join("")}
         </div>
         ${shown.length < eps.length ? `
@@ -230,8 +212,7 @@ export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedT
   if (selectedTopicId) {
     const tp = catalog.topics.byId.get(selectedTopicId);
     if (!tp) return `<div class="content-wrap"><p>${esc(t("noResults"))}</p></div>`;
-    let eps = tp.episodes;
-    if (langFilter !== "all") eps = eps.filter((e) => e.lang === langFilter);
+    const eps = tp.episodes;
     const shown = eps.slice(0, detailLimit);
     return `
       <div class="content-wrap">
@@ -243,9 +224,8 @@ export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedT
             <h1 style="margin:0; font-size:24px; font-weight:800;">${esc(topicTitle(tp, lang))}</h1>
             <p style="margin:4px 0 0; font-size:13px; color:var(--secondary);">${esc(fmtNum(eps.length, lang))} ${esc(t("shiurimUnit"))}</p>
           </div>
-          ${renderLangFilters(langFilter, t)}
         </div>
-        <div class="episode-grid">
+        <div class="episode-list">
           ${shown.map((ep) => renderEpisodeRow(ep, { lang, t, sourceType: "feed" })).join("")}
         </div>
         ${shown.length < eps.length ? `
@@ -339,28 +319,23 @@ export function renderDonateView({ t }) {
   `;
 }
 
-export function renderSavedView({ catalog, lang, t, savedMode }) {
+export function renderSavedView({ catalog, lang, t }) {
   const savedEps = library.getSavedIds().map((id) => catalog.byId.get(id)).filter(Boolean);
-  const downloadedEps = library.getDownloadedIds().map((id) => catalog.byId.get(id)).filter(Boolean);
-  const list = savedMode === "downloaded" ? downloadedEps : savedEps;
 
   return `
     <div class="content-wrap">
-      <div class="section-head" style="align-items:center;">
+      <div class="section-head" style="align-items:baseline;">
         <h1 style="margin:0; font-size:24px; font-weight:800;">${esc(t("nav.saved"))}</h1>
-        <div class="segmented" role="tablist">
-          <button type="button" role="tab" aria-selected="${savedMode === "saved"}" class="${savedMode === "saved" ? "active" : ""}" data-action="saved-mode" data-value="saved">${esc(t("saved"))} (${esc(fmtNum(savedEps.length, lang))})</button>
-          <button type="button" role="tab" aria-selected="${savedMode === "downloaded"}" class="${savedMode === "downloaded" ? "active" : ""}" data-action="saved-mode" data-value="downloaded">${esc(t("downloaded"))} (${esc(fmtNum(downloadedEps.length, lang))})</button>
-        </div>
+        ${savedEps.length > 0 ? `<span class="section-note">${esc(fmtNum(savedEps.length, lang))} ${esc(lang === "en" && savedEps.length === 1 ? "shiur" : t("shiurimUnit"))}</span>` : ""}
       </div>
 
-      ${list.length > 0
-        ? `<div class="episode-grid">${list.map((ep) => renderEpisodeRow(ep, { lang, t, sourceType: "feed" })).join("")}</div>`
+      ${savedEps.length > 0
+        ? `<div class="episode-list">${savedEps.map((ep) => renderEpisodeRow(ep, { lang, t, sourceType: "feed" })).join("")}</div>`
         : `
           <div class="surface-card" style="padding:44px 24px; text-align:center;">
-            <div style="color:var(--secondary); margin-bottom:10px;">${savedMode === "saved" ? IC.bookmark(false) : IC.download(false)}</div>
-            <div style="font-size:16px; font-weight:700;">${esc(savedMode === "saved" ? t("nothingSavedTitle") : t("noDownloadsTitle"))}</div>
-            <p style="margin:6px auto 0; max-width:380px; font-size:13px; color:var(--secondary); line-height:1.5;">${esc(savedMode === "saved" ? t("nothingSavedDesc") : t("noDownloadsDesc"))}</p>
+            <div style="color:var(--secondary); margin-bottom:10px;">${IC.bookmark(false)}</div>
+            <div style="font-size:16px; font-weight:700;">${esc(t("nothingSavedTitle"))}</div>
+            <p style="margin:6px auto 0; max-width:380px; font-size:13px; color:var(--secondary); line-height:1.5;">${esc(t("nothingSavedDesc"))}</p>
           </div>
         `}
     </div>
@@ -489,7 +464,9 @@ export function renderSearchResultsHTML({ catalog, lang, t, query, scope }) {
   const matchedSeries = catalog.playlists.filter((s) =>
     s.title.toLowerCase().includes(q) || (s.titleFa || "").includes(q)
   );
-  const matchedEps = catalog.episodes.filter((ep) => ep.title.toLowerCase().includes(q));
+  const matchedEps = catalog.episodes.filter((ep) =>
+    ep.title.toLowerCase().includes(q) || displayEpisodeTitle(ep, lang).toLowerCase().includes(q)
+  );
 
   let html = "";
   if (scope !== "shiurim" && matchedTopics.length) {
@@ -529,7 +506,7 @@ export function renderSearchResultsHTML({ catalog, lang, t, query, scope }) {
     html += `
       <section>
         <div class="sidebar-label" style="padding-inline:0;">${esc(t("nav.home"))} (${esc(fmtNum(matchedEps.length, lang))})</div>
-        <div class="episode-grid">
+        <div class="episode-list">
           ${matchedEps.slice(0, 60).map((ep) => renderEpisodeRow(ep, { lang, t, sourceType: "feed" })).join("")}
         </div>
       </section>

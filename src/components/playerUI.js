@@ -3,6 +3,7 @@
 // and Up Next Queue Drawer.
 
 import { IC, esc, fmtClock, fmtDate, fmtMins, fmtNum, langLabel, isRtlText } from "./icons.js";
+import { displayEpisodeTitle } from "../i18n/titleTranslator.js";
 import { renderArtworkBox } from "./episodeRow.js";
 import { player } from "../services/player.js";
 import { library } from "../services/library.js";
@@ -22,14 +23,15 @@ export function renderDesktopPlayerBar({ lang, t, showQueue }) {
   const saved = library.isSaved(ep.id);
   const dlStatus = downloads.status(ep.id);
   const upNextCount = player.getUpNextEpisodes(UP_NEXT_LIMIT).length;
+  const title = displayEpisodeTitle(ep, lang);
 
   return `
     <footer class="player-bar" aria-label="${esc(t("nowPlaying"))}">
       <div class="player-track-col">
         <button type="button" class="player-track-trigger" data-action="open-full-player">
-          ${renderArtworkBox(ep, "ep-art")}
+          ${renderArtworkBox(ep, "ep-art ep-art-sm")}
           <div style="min-width:0; flex:1;">
-            <div class="player-track-title" dir="${isRtlText(ep.title) ? "rtl" : "ltr"}">${esc(ep.title)}</div>
+            <div class="player-track-title" dir="${lang === "fa" || isRtlText(title) ? "rtl" : "ltr"}">${esc(title)}</div>
             <div class="player-track-sub">${esc(t("brand"))} · ${esc(fmtDate(ep.date || ep.uploaded, lang))}</div>
           </div>
         </button>
@@ -81,17 +83,18 @@ export function renderDesktopPlayerBar({ lang, t, showQueue }) {
   `;
 }
 
-export function renderMobileMiniPlayer({ t }) {
+export function renderMobileMiniPlayer({ lang = "en", t }) {
   const ep = player.current;
   if (!ep) return "";
   const dur = player.duration || ep.duration || 1;
   const pct = Math.min(100, Math.max(0, (player.currentTime / dur) * 100));
+  const title = displayEpisodeTitle(ep, lang);
 
   return `
     <div class="mobile-mini-player" data-action="open-full-player">
-      ${renderArtworkBox(ep, "ep-art")}
+      ${renderArtworkBox(ep, "ep-art ep-art-sm")}
       <div style="flex:1; min-width:0;">
-        <div class="player-track-title" dir="${isRtlText(ep.title) ? "rtl" : "ltr"}">${esc(ep.title)}</div>
+        <div class="player-track-title" dir="${lang === "fa" || isRtlText(title) ? "rtl" : "ltr"}">${esc(title)}</div>
         <div class="player-track-sub">${esc(t("brand"))} · ${rateText(player.rate)}</div>
       </div>
       <button type="button" class="play-main-btn" style="width:36px; height:36px;" data-action="toggle-play" aria-label="${esc(player.isPlaying ? t("pause") : t("play"))}">
@@ -106,6 +109,7 @@ export function renderMobileMiniPlayer({ t }) {
 export function renderQueueDrawer({ lang, t, showQueue }) {
   if (!showQueue || !player.current) return "";
   const cur = player.current;
+  const curTitle = displayEpisodeTitle(cur, lang);
   const dur = player.duration || cur.duration || 0;
   const rem = Math.max(0, dur - player.currentTime);
   const upcoming = player.getUpNextEpisodes(UP_NEXT_LIMIT);
@@ -119,23 +123,26 @@ export function renderQueueDrawer({ lang, t, showQueue }) {
       <div class="queue-body">
         <div style="font-size:11px; font-weight:700; color:var(--blue); text-transform:uppercase;">${esc(t("nowPlaying"))}</div>
         <div class="queue-item now">
-          ${renderArtworkBox(cur, "ep-art")}
+          ${renderArtworkBox(cur, "ep-art ep-art-sm")}
           <div style="flex:1; min-width:0;">
-            <div class="player-track-title" dir="${isRtlText(cur.title) ? "rtl" : "ltr"}">${esc(cur.title)}</div>
+            <div class="player-track-title" dir="${lang === "fa" || isRtlText(curTitle) ? "rtl" : "ltr"}">${esc(curTitle)}</div>
             <div class="player-track-sub"><span dir="ltr">${fmtClock(rem)}</span> ${esc(t("leftUnit"))}</div>
           </div>
         </div>
         ${upcoming.length
-          ? upcoming.map((ep) => `
-            <div class="queue-item" data-action="play" data-id="${esc(ep.id)}" data-source-type="feed">
-              ${renderArtworkBox(ep, "ep-art")}
-              <div style="flex:1; min-width:0;">
-                <div class="player-track-title" dir="${isRtlText(ep.title) ? "rtl" : "ltr"}">${esc(ep.title)}</div>
-                <div class="player-track-sub">${esc(fmtDate(ep.date || ep.uploaded, lang))} · ${esc(fmtMins(ep.duration, t("minUnit")))}</div>
+          ? upcoming.map((ep) => {
+            const tStr = displayEpisodeTitle(ep, lang);
+            return `
+              <div class="queue-item" data-action="play" data-id="${esc(ep.id)}" data-source-type="feed">
+                ${renderArtworkBox(ep, "ep-art ep-art-sm")}
+                <div style="flex:1; min-width:0;">
+                  <div class="player-track-title" dir="${lang === "fa" || isRtlText(tStr) ? "rtl" : "ltr"}">${esc(tStr)}</div>
+                  <div class="player-track-sub">${esc(fmtDate(ep.date || ep.uploaded, lang))} · ${esc(fmtMins(ep.duration, t("minUnit")))}</div>
+                </div>
+                ${player.queue.includes(ep.id) ? `<button type="button" class="icon-btn-subtle" data-action="queue-remove" data-id="${esc(ep.id)}" aria-label="Remove">${IC.close}</button>` : ""}
               </div>
-              ${player.queue.includes(ep.id) ? `<button type="button" class="icon-btn-subtle" data-action="queue-remove" data-id="${esc(ep.id)}" aria-label="Remove">${IC.close}</button>` : ""}
-            </div>
-          `).join("")
+            `;
+          }).join("")
           : `<div style="padding:14px; text-align:center; font-size:12px; color:var(--secondary);">${esc(t("emptyQueue"))}</div>`}
       </div>
     </aside>
@@ -145,6 +152,7 @@ export function renderQueueDrawer({ lang, t, showQueue }) {
 export function renderFullPlayerModal({ lang, t, showFullPlayer }) {
   if (!showFullPlayer || !player.current) return "";
   const ep = player.current;
+  const title = displayEpisodeTitle(ep, lang);
   const dur = player.duration || ep.duration || 1;
   const cur = Math.min(player.currentTime, dur);
   const saved = library.isSaved(ep.id);
@@ -170,7 +178,7 @@ export function renderFullPlayerModal({ lang, t, showFullPlayer }) {
 
           <div class="full-player-controls">
             <div class="full-player-meta-block">
-              <h2 style="margin:0; font-size:20px; font-weight:700; line-height:1.35;" dir="${isRtlText(ep.title) ? "rtl" : "ltr"}">${esc(ep.title)}</h2>
+              <h2 style="margin:0; font-size:20px; font-weight:700; line-height:1.35;" dir="${lang === "fa" || isRtlText(title) ? "rtl" : "ltr"}">${esc(title)}</h2>
               <p style="margin:6px 0 0; font-size:13px; color:var(--secondary);">${esc(t("brand"))} · ${esc(fmtDate(ep.date || ep.uploaded, lang))} · ${esc(fmtMins(ep.duration, t("minUnit")))}</p>
             </div>
 
