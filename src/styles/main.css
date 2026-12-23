@@ -1101,6 +1101,21 @@ a {
   box-shadow: var(--shadow-sm);
 }
 
+.more-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.more-group-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--secondary);
+  padding-inline: 4px;
+}
+
 .more-list {
   background: var(--surface);
   border: 1px solid var(--border);

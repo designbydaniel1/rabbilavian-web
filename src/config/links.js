@@ -5,7 +5,12 @@
 export const LINKS = {
   soundcloud: "https://soundcloud.com/rabbilavian",
   telegram: "https://t.me/joinchat/AAAAAFGSzc4_26rzeR3CQA",
-  youtube: null,
+  whatsapp: "https://chat.whatsapp.com/C1Q6SmXVOTw1iOtT4QQFzm",
+  applePodcasts: "https://podcasts.apple.com/us/podcast/rabbi-lavian/id1524738102",
+  spotify: "https://open.spotify.com/show/4Jl5mWhZmNPSYpSzqfM5tX",
+  stitcher: "https://www.stitcher.com/podcast/rabbi-lavian",
+  torahAnytime: "https://torahanytime.com/speakers/424",
+  youtube: "https://www.youtube.com/@RabbiLavian",
   website: "http://www.rabbilavian.com/",
   phone: "tel:929-509-5738",
   phoneDisplay: "929-509-5738",
@@ -15,6 +20,6 @@ export const LINKS = {
   creditUrl: "https://designbydaniel.com",
   // Update zelleEmail / paypal / taxNote if Rabbi Lavian confirms different details.
   zelleEmail: "rabbilavian18@yahoo.com",
-  paypal: null,
+  paypal: "https://www.paypal.com/paypalme/rabbilavian",
   taxNote: null,
 };

@@ -389,53 +389,120 @@ export function renderMoreView({ lang, t }) {
           </div>
         </div>
 
-        <!-- Links List -->
-        <div class="more-list">
-          <a href="${esc(LINKS.telegram)}" target="_blank" rel="noopener noreferrer" class="more-row">
-            <div>
-              <div style="font-size:14px; font-weight:600;">${esc(t("telegramTitle"))}</div>
-              <div style="font-size:12px; color:var(--secondary);">${esc(t("telegramSub"))}</div>
-            </div>
-            <span style="color:var(--secondary);">${IC.chevron}</span>
-          </a>
-          <a href="${esc(LINKS.email)}" class="more-row">
-            <div>
-              <div style="font-size:14px; font-weight:600;">${esc(t("askRabbi"))}</div>
-              <div style="font-size:12px; color:var(--secondary);">${esc(LINKS.emailDisplay)} · ${esc(LINKS.phoneDisplay)}</div>
-            </div>
-            <span style="color:var(--secondary);">${IC.chevron}</span>
-          </a>
-          <a href="${esc(LINKS.soundcloud)}" target="_blank" rel="noopener noreferrer" class="more-row">
-            <div>
-              <div style="font-size:14px; font-weight:600;">SoundCloud</div>
-              <div style="font-size:12px; color:var(--secondary);">${esc(t("soundcloudSub"))}</div>
-            </div>
-            <span style="color:var(--secondary);">${IC.chevron}</span>
-          </a>
-          ${LINKS.youtube ? `
-            <a href="${esc(LINKS.youtube)}" target="_blank" rel="noopener noreferrer" class="more-row">
-              <div style="font-size:14px; font-weight:600;">${esc(t("youtubeTitle"))}</div>
+        <!-- Join / Community -->
+        <div class="more-group">
+          <div class="more-group-label">${esc(t("joinSection"))}</div>
+          <div class="more-list">
+            <a href="${esc(LINKS.telegram)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("telegramTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("telegramSub"))}</div>
+              </div>
               <span style="color:var(--secondary);">${IC.chevron}</span>
             </a>
-          ` : ""}
-          <button type="button" class="more-row" style="width:100%; text-align:start;" data-action="share-app">
-            <div>
-              <div style="font-size:14px; font-weight:600;">${esc(t("shareAppTitle"))}</div>
-              <div style="font-size:12px; color:var(--secondary);">${esc(t("shareAppSub"))}</div>
-            </div>
-            <span style="color:var(--blue);">${IC.share}</span>
-          </button>
-          <a href="${esc(LINKS.feedback)}" class="more-row">
-            <div>
-              <div style="font-size:14px; font-weight:600;">${esc(t("feedbackTitle"))}</div>
-              <div style="font-size:12px; color:var(--secondary);">${esc(t("feedbackSub"))}</div>
-            </div>
-            <span style="color:var(--secondary);">${IC.chevron}</span>
-          </a>
-          <div class="more-row" style="cursor:default;">
-            <div>
-              <div style="font-size:14px; font-weight:600;">${esc(t("shortcutsTitle"))}</div>
-              <div style="font-size:12px; color:var(--secondary); font-family:ui-monospace, monospace; margin-top:2px;">${esc(t("shortcutsSub"))}</div>
+            <a href="${esc(LINKS.whatsapp)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("whatsappTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("whatsappSub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Listen & Follow -->
+        <div class="more-group">
+          <div class="more-group-label">${esc(t("followSection"))}</div>
+          <div class="more-list">
+            <a href="${esc(LINKS.applePodcasts)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("applePodcastsTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("applePodcastsSub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+            <a href="${esc(LINKS.spotify)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("spotifyTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("spotifySub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+            <a href="${esc(LINKS.youtube)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("youtubeTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("youtubeSub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+            <a href="${esc(LINKS.stitcher)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("stitcherTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("stitcherSub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+            <a href="${esc(LINKS.soundcloud)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">SoundCloud</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("soundcloudSub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+            <a href="${esc(LINKS.torahAnytime)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("torahAnytimeTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("torahAnytimeSub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Contact & Website -->
+        <div class="more-group">
+          <div class="more-group-label">${esc(t("contactSection"))}</div>
+          <div class="more-list">
+            <a href="${esc(LINKS.website)}" target="_blank" rel="noopener noreferrer" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("websiteTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("websiteSub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+            <a href="${esc(LINKS.email)}" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("askRabbi"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(LINKS.emailDisplay)} · ${esc(LINKS.phoneDisplay)}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- App -->
+        <div class="more-group">
+          <div class="more-group-label">${esc(t("appSection"))}</div>
+          <div class="more-list">
+            <button type="button" class="more-row" style="width:100%; text-align:start;" data-action="share-app">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("shareAppTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("shareAppSub"))}</div>
+              </div>
+              <span style="color:var(--blue);">${IC.share}</span>
+            </button>
+            <a href="${esc(LINKS.feedback)}" class="more-row">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("feedbackTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary);">${esc(t("feedbackSub"))}</div>
+              </div>
+              <span style="color:var(--secondary);">${IC.chevron}</span>
+            </a>
+            <div class="more-row" style="cursor:default;">
+              <div>
+                <div style="font-size:14px; font-weight:600;">${esc(t("shortcutsTitle"))}</div>
+                <div style="font-size:12px; color:var(--secondary); font-family:ui-monospace, monospace; margin-top:2px;">${esc(t("shortcutsSub"))}</div>
+              </div>
             </div>
           </div>
         </div>
