@@ -20,15 +20,55 @@ function topicTitle(tp, lang) {
   return lang === "fa" && tp.nameFa ? tp.nameFa : tp.name;
 }
 
+function renderSponsorTile({ t, variant = "hero" }) {
+  if (variant === "banner") {
+    return `
+      <div class="sponsor-banner" data-action="nav" data-tab="donate" role="link" tabindex="0">
+        <div class="sponsor-banner-main">
+          <div class="sponsor-icon-box" aria-hidden="true">${IC.heart(true)}</div>
+          <div style="min-width:0; flex:1;">
+            <div class="sponsor-banner-eyebrow">${esc(t("sponsorEyebrow"))}</div>
+            <h2 class="sponsor-banner-title">${esc(t("sponsorCardTitle"))}</h2>
+            <p class="sponsor-tile-desc">${esc(t("sponsorCardDesc"))}</p>
+          </div>
+        </div>
+        <button type="button" class="pill-btn pill-btn-blue" data-action="nav" data-tab="donate">
+          <span>${esc(t("sponsorCta"))}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="hero-featured" data-action="nav" data-tab="donate" role="link" tabindex="0">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-label">
+          ${IC.heart(true)}
+          ${esc(t("sponsorEyebrow"))}
+        </span>
+        <span class="hero-eyebrow-meta">${esc(t("sponsorMethods"))}</span>
+      </div>
+      <div class="hero-main">
+        <div class="sponsor-icon-box" aria-hidden="true">${IC.heart(true)}</div>
+        <div style="min-width:0; flex:1;">
+          <h2 class="hero-title">${esc(t("sponsorCardTitle"))}</h2>
+          <p class="sponsor-tile-desc">${esc(t("sponsorCardDesc"))}</p>
+        </div>
+      </div>
+      <div class="hero-footer">
+        <span class="text-link-blue">${esc(t("donateTitle"))} →</span>
+        <button type="button" class="pill-btn pill-btn-blue" data-action="nav" data-tab="donate">
+          <span>${esc(t("sponsorCta"))}</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 export function renderHomeView({ catalog, lang, t, homeLimit }) {
   const latest = catalog.episodes[0];
   const latestTitle = latest ? displayEpisodeTitle(latest, lang) : "";
   const latestPlaying = latest && player.current?.id === latest.id && player.isPlaying;
-
-  const featured = catalog.featuredPlaylist;
-  const featuredFirst = featured?.episodes[0] || latest;
-  const featuredFirstTitle = featuredFirst ? displayEpisodeTitle(featuredFirst, lang) : "";
-  const featuredPlaying = featuredFirst && player.current?.id === featuredFirst.id && player.isPlaying;
 
   // Dedicated Continue Listening row: ONLY shown when user has unfinished shiurim!
   const started = library.continueListening(catalog.byId, 6);
@@ -39,7 +79,7 @@ export function renderHomeView({ catalog, lang, t, homeLimit }) {
 
   return `
     <div class="content-wrap">
-      <!-- 2-Tile Hero Row: Navy Blue LATEST SHIUR + FEATURED PLAYLIST -->
+      <!-- 2-Tile Hero Row: Navy Blue LATEST SHIUR + SPONSOR OPPORTUNITIES -->
       <section class="hero-grid" aria-label="Featured">
         ${latest ? `
           <div class="hero-latest">
@@ -63,35 +103,7 @@ export function renderHomeView({ catalog, lang, t, homeLimit }) {
           </div>
         ` : ""}
 
-        ${featured ? `
-          <div class="hero-featured" data-action="open-series" data-id="${esc(featured.id)}">
-            <div class="hero-eyebrow">
-              <span class="hero-eyebrow-label">
-                <span class="library-dot" style="background:var(--blue); width:7px; height:7px;"></span>
-                ${esc(t("featuredPlaylist"))}
-              </span>
-              <span class="hero-eyebrow-meta">${esc(fmtDate(featured.updated, lang))} · ${esc(fmtNum(featured.count, lang))} ${esc(t("shiurimUnit"))}</span>
-            </div>
-            <div class="hero-main">
-              <div class="hero-cover" style="background:${esc(featured.color)};">
-                ${thumbImg(featured.artwork)}
-              </div>
-              <div style="min-width:0; flex:1;">
-                <h2 class="hero-title">${esc(seriesTitle(featured, lang))}</h2>
-                ${featuredFirst ? `<div class="hero-subtitle" dir="${lang === "fa" || isRtlText(featuredFirstTitle) ? "rtl" : "ltr"}">${esc(featuredFirstTitle)}</div>` : ""}
-              </div>
-            </div>
-            <div class="hero-footer">
-              <span class="text-link-blue">${esc(t("openSeries"))} →</span>
-              ${featuredFirst ? `
-                <button type="button" class="pill-btn pill-btn-blue" data-action="play" data-id="${esc(featuredFirst.id)}" data-source-type="series" data-source-id="${esc(featured.id)}">
-                  ${featuredPlaying ? IC.pause(15) : IC.play(15)}
-                  <span>${esc(featuredPlaying ? t("pause") : t("playLatest"))}</span>
-                </button>
-              ` : ""}
-            </div>
-          </div>
-        ` : ""}
+        ${renderSponsorTile({ t, variant: "hero" })}
       </section>
 
       <!-- Dedicated Continue Listening Row (above Series; horizontally scrollable on mobile; hidden when empty) -->
@@ -256,6 +268,7 @@ export function renderSeriesView({ catalog, lang, t, selectedSeriesId, selectedT
         <h1 style="margin:0; font-size:24px; font-weight:800;">${esc(t("seriesTitle"))}</h1>
         <p style="margin:4px 0 0; font-size:13px; color:var(--secondary);">${esc(fmtNum(catalog.playlists.length, lang))} ${esc(t("seriesUnit"))} · ${esc(fmtNum(catalog.episodes.length, lang))} ${esc(t("shiurimUnit"))}</p>
       </div>
+      ${renderSponsorTile({ t, variant: "banner" })}
       <div class="series-strip">
         ${catalog.playlists.map((s) => `
           <button type="button" class="series-card" data-action="open-series" data-id="${esc(s.id)}">
@@ -448,8 +461,21 @@ export function renderMoreView({ lang, t }) {
             </div>
           </div>
 
-          <!-- Column 2: Join, Contact & Website, App -->
+          <!-- Column 2: Support, Join, Contact & Website, App -->
           <div class="more-col">
+            <div class="more-group">
+              <div class="more-group-label">${esc(t("supportSection"))}</div>
+              <div class="more-list">
+                <button type="button" class="more-row" style="width:100%; text-align:start;" data-action="nav" data-tab="donate">
+                  <div>
+                    <div style="font-size:14px; font-weight:600;">${esc(t("sponsorCta"))}</div>
+                    <div style="font-size:12px; color:var(--secondary);">${esc(t("sponsorMenuSub"))}</div>
+                  </div>
+                  <span style="color:var(--blue);">${IC.heart(true)}</span>
+                </button>
+              </div>
+            </div>
+
             <div class="more-group">
               <div class="more-group-label">${esc(t("joinSection"))}</div>
               <div class="more-list">
