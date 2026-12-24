@@ -44,15 +44,14 @@ function renderSponsorTile({ t, variant = "hero" }) {
       <div class="hero-eyebrow">
         <span class="hero-eyebrow-label">
           ${IC.heart(true)}
-          ${esc(t("sponsorEyebrow"))}
+          ${esc(t("sponsorHeroEyebrow"))}
         </span>
-        <span class="hero-eyebrow-meta">${esc(t("sponsorMethods"))}</span>
       </div>
       <div class="hero-main">
         <div class="sponsor-icon-box" aria-hidden="true">${IC.heart(true)}</div>
         <div style="min-width:0; flex:1;">
-          <h2 class="hero-title">${esc(t("sponsorCardTitle"))}</h2>
-          <p class="sponsor-tile-desc">${esc(t("sponsorCardDesc"))}</p>
+          <h2 class="hero-title">${esc(t("sponsorHeroTitle"))}</h2>
+          <p class="sponsor-tile-desc">${esc(t("sponsorHeroDesc"))}</p>
         </div>
       </div>
       <div class="hero-footer" style="justify-content:flex-end;">
