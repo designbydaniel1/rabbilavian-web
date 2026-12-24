@@ -316,7 +316,10 @@ export function renderDonateView({ t }) {
         <div class="surface-card" style="display:flex; flex-direction:column; gap:12px;">
           <div style="font-size:16px; font-weight:700;">${esc(t("sponsorHeroTitle"))}</div>
           <p style="margin:0; font-size:14px; color:var(--secondary); line-height:1.6;">${esc(t("sponsorHeroDesc"))}</p>
-          <a href="${esc(LINKS.email)}" class="btn-primary-full btn-half">${esc(t("messageToDedicate"))}</a>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-top:4px;">
+            <a href="${esc(LINKS.email)}" class="btn-primary-full">${esc(t("messageToDedicate"))}</a>
+            <a href="${esc(LINKS.phone)}" class="btn-secondary-full">${esc(t("callUs"))} · ${esc(LINKS.phoneDisplay)}</a>
+          </div>
         </div>
 
         ${LINKS.zelleEmail ? `
