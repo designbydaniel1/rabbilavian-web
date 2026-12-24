@@ -311,10 +311,17 @@ export function renderDonateView({ t }) {
         </div>
 
         ${LINKS.zelleEmail ? `
-          <div class="surface-card" style="display:flex; flex-direction:column; gap:10px;">
-            <div style="font-size:16px; font-weight:700;">${esc(t("zelleTitle"))}</div>
-            <div style="font-size:12px; color:var(--secondary);">${esc(t("zelleSub"))}</div>
-            <p style="margin:0; font-size:13px; color:var(--secondary);">${esc(t("zelleInstruction"))} <strong style="color:var(--text);">${esc(LINKS.zelleEmail)}</strong></p>
+          <div class="surface-card" style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <div style="font-size:16px; font-weight:700;">${esc(t("zelleTitle"))}</div>
+              <div style="font-size:13px; font-weight:600; color:var(--blue); margin-top:2px;">${esc(t("zelleSub"))}</div>
+            </div>
+            <ol style="margin:0; padding-inline-start:20px; display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--secondary); line-height:1.5;">
+              <li>${esc(t("zelleStep1"))}</li>
+              <li>${esc(t("zelleStep2"))}</li>
+              <li>${esc(t("zelleStep3"))}</li>
+            </ol>
+            <div dir="ltr" style="font-size:15px; font-weight:700; color:var(--text); background:var(--surface-alt); padding:10px 14px; border-radius:10px; align-self:flex-start; user-select:all; -webkit-user-select:all;">${esc(LINKS.zelleEmail)}</div>
             <button type="button" class="btn-primary-full btn-half" data-action="copy-zelle">${esc(t("copyZelle"))}</button>
           </div>
         ` : ""}
