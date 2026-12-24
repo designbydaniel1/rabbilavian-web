@@ -24,17 +24,22 @@ function renderSponsorTile({ t, variant = "hero" }) {
   if (variant === "banner") {
     return `
       <div class="sponsor-banner" data-action="nav" data-tab="donate" role="link" tabindex="0">
-        <div class="sponsor-banner-main">
-          <div class="sponsor-icon-box" aria-hidden="true">${IC.heart(true)}</div>
-          <div style="min-width:0; flex:1;">
-            <div class="sponsor-banner-eyebrow">${esc(t("sponsorEyebrow"))}</div>
-            <h2 class="sponsor-banner-title">${esc(t("sponsorCardTitle"))}</h2>
-            <p class="sponsor-tile-desc">${esc(t("sponsorCardDesc"))}</p>
-          </div>
+        <div class="hero-eyebrow sponsor-banner-eyebrow-row">
+          <span class="hero-eyebrow-label">${esc(t("sponsorHeroEyebrow"))}</span>
+          <span class="hero-eyebrow-meta">${esc(t("sponsorMethods"))}</span>
         </div>
-        <button type="button" class="pill-btn pill-btn-blue" data-action="nav" data-tab="donate">
-          <span>${esc(t("sponsorCta"))}</span>
-        </button>
+        <div class="sponsor-banner-body">
+          <div class="sponsor-banner-main">
+            <div class="sponsor-icon-box" aria-hidden="true">${IC.heart(true)}</div>
+            <div style="min-width:0; flex:1;">
+              <h2 class="sponsor-banner-title">${esc(t("sponsorHeroTitle"))}</h2>
+              <p class="sponsor-tile-desc">${esc(t("sponsorHeroDesc"))}</p>
+            </div>
+          </div>
+          <button type="button" class="pill-btn pill-btn-blue" data-action="nav" data-tab="donate">
+            <span>${esc(t("sponsorCta"))}</span>
+          </button>
+        </div>
       </div>
     `;
   }
@@ -42,10 +47,8 @@ function renderSponsorTile({ t, variant = "hero" }) {
   return `
     <div class="hero-featured" data-action="nav" data-tab="donate" role="link" tabindex="0">
       <div class="hero-eyebrow">
-        <span class="hero-eyebrow-label">
-          ${IC.heart(true)}
-          ${esc(t("sponsorHeroEyebrow"))}
-        </span>
+        <span class="hero-eyebrow-label">${esc(t("sponsorHeroEyebrow"))}</span>
+        <span class="hero-eyebrow-meta">${esc(t("sponsorMethods"))}</span>
       </div>
       <div class="hero-main">
         <div class="sponsor-icon-box" aria-hidden="true">${IC.heart(true)}</div>
@@ -384,6 +387,8 @@ export function renderMoreView({ lang, t }) {
       <div class="card-stack card-stack-wide">
         <h1 style="margin:0; font-size:24px; font-weight:800;">${esc(t("moreTitle"))}</h1>
 
+        ${renderSponsorTile({ t, variant: "banner" })}
+
         <!-- Bio Card -->
         <div class="surface-card" style="display:flex; align-items:flex-start; gap:16px;">
           <img src="./icons/avatar.jpg" alt="Rabbi Benjamin Lavian" style="width:64px; height:64px; border-radius:16px; object-fit:cover; flex-shrink:0;" />
@@ -466,21 +471,8 @@ export function renderMoreView({ lang, t }) {
             </div>
           </div>
 
-          <!-- Column 2: Support, Join, Contact & Website, App -->
+          <!-- Column 2: Join, Contact & Website, App -->
           <div class="more-col">
-            <div class="more-group">
-              <div class="more-group-label">${esc(t("supportSection"))}</div>
-              <div class="more-list">
-                <button type="button" class="more-row" style="width:100%; text-align:start;" data-action="nav" data-tab="donate">
-                  <div>
-                    <div style="font-size:14px; font-weight:600;">${esc(t("sponsorCardTitle"))}</div>
-                    <div style="font-size:12px; color:var(--secondary); line-height:1.45; margin-top:2px;">${esc(t("sponsorCardDesc"))}</div>
-                  </div>
-                  <span style="color:var(--blue); flex-shrink:0;">${IC.heart(true)}</span>
-                </button>
-              </div>
-            </div>
-
             <div class="more-group">
               <div class="more-group-label">${esc(t("joinSection"))}</div>
               <div class="more-list">

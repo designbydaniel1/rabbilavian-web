@@ -583,14 +583,12 @@ a {
 
 .sponsor-banner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
+  gap: 14px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 18px 20px;
+  padding: 20px 22px;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -599,6 +597,23 @@ a {
 .sponsor-banner:hover {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-md);
+}
+
+.sponsor-banner-eyebrow-row .hero-eyebrow-label {
+  color: var(--blue);
+}
+
+.sponsor-banner-eyebrow-row .hero-eyebrow-meta {
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.sponsor-banner-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .sponsor-banner-main {
@@ -614,15 +629,6 @@ a {
   font-size: 17px;
   font-weight: 800;
   color: var(--text);
-}
-
-.sponsor-banner-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--blue);
-  margin-bottom: 2px;
 }
 
 .hero-featured .hero-eyebrow-meta {
