@@ -313,6 +313,12 @@ export function renderDonateView({ t }) {
           <p style="margin:6px 0 0; font-size:14px; color:var(--secondary); line-height:1.55;">${esc(t("donateIntro"))}</p>
         </div>
 
+        <div class="surface-card" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="font-size:16px; font-weight:700;">${esc(t("sponsorHeroTitle"))}</div>
+          <p style="margin:0; font-size:14px; color:var(--secondary); line-height:1.6;">${esc(t("sponsorHeroDesc"))}</p>
+          <a href="${esc(LINKS.email)}" class="btn-primary-full btn-half">${esc(t("messageToDedicate"))}</a>
+        </div>
+
         ${LINKS.zelleEmail ? `
           <div class="surface-card" style="display:flex; flex-direction:column; gap:12px;">
             <div>
@@ -337,15 +343,6 @@ export function renderDonateView({ t }) {
             <a href="${esc(LINKS.paypal)}" target="_blank" rel="noopener noreferrer" class="btn-primary-full btn-half">${esc(t("donatePaypal"))}</a>
           </div>
         ` : ""}
-
-        <div class="surface-card" style="display:flex; flex-direction:column; gap:12px;">
-          <div style="font-size:16px; font-weight:700;">${esc(t("sponsorTitle"))}</div>
-          <p style="margin:0; font-size:14px; color:var(--secondary); line-height:1.6;">${esc(t("sponsorDesc"))}</p>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-top:4px;">
-            <a href="${esc(LINKS.phone)}" class="btn-primary-full">${esc(t("callUs"))} · ${esc(LINKS.phoneDisplay)}</a>
-            <a href="${esc(LINKS.email)}" class="btn-secondary-full">${esc(t("emailUs"))}</a>
-          </div>
-        </div>
 
         ${LINKS.taxNote ? `<p style="font-size:12px; color:var(--secondary); text-align:center; margin:4px 0 0;">${esc(LINKS.taxNote)}</p>` : ""}
       </div>
