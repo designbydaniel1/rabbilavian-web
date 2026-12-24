@@ -55,8 +55,7 @@ function renderSponsorTile({ t, variant = "hero" }) {
           <p class="sponsor-tile-desc">${esc(t("sponsorCardDesc"))}</p>
         </div>
       </div>
-      <div class="hero-footer">
-        <span class="text-link-blue">${esc(t("donateTitle"))} →</span>
+      <div class="hero-footer" style="justify-content:flex-end;">
         <button type="button" class="pill-btn pill-btn-blue" data-action="nav" data-tab="donate">
           <span>${esc(t("sponsorCta"))}</span>
         </button>
@@ -468,10 +467,10 @@ export function renderMoreView({ lang, t }) {
               <div class="more-list">
                 <button type="button" class="more-row" style="width:100%; text-align:start;" data-action="nav" data-tab="donate">
                   <div>
-                    <div style="font-size:14px; font-weight:600;">${esc(t("sponsorCta"))}</div>
-                    <div style="font-size:12px; color:var(--secondary);">${esc(t("sponsorMenuSub"))}</div>
+                    <div style="font-size:14px; font-weight:600;">${esc(t("sponsorCardTitle"))}</div>
+                    <div style="font-size:12px; color:var(--secondary); line-height:1.45; margin-top:2px;">${esc(t("sponsorCardDesc"))}</div>
                   </div>
-                  <span style="color:var(--blue);">${IC.heart(true)}</span>
+                  <span style="color:var(--blue); flex-shrink:0;">${IC.heart(true)}</span>
                 </button>
               </div>
             </div>
