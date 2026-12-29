@@ -40,6 +40,119 @@ const ui = {
   showFullPlayer: false,
 };
 
+const VALID_TABS = new Set(["home", "series", "donate", "saved", "more"]);
+
+function seriesSlug(s) {
+  if (!s) return "";
+  const latin = (s.title || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return latin ? `${latin}-${s.id}` : String(s.id);
+}
+
+function resolveSeriesParam(param, catalog) {
+  if (!param || !catalog) return null;
+  const decoded = decodeURIComponent(param);
+  if (catalog.playlistById.has(decoded)) return decoded;
+  const tail = decoded.split("-").pop();
+  if (tail && catalog.playlistById.has(tail)) return tail;
+  const needle = decoded.toLowerCase();
+  const match = catalog.playlists.find((s) => seriesSlug(s).startsWith(needle));
+  return match ? match.id : null;
+}
+
+function currentRouteHash() {
+  if (ui.showSearch) {
+    const q = (ui.searchQuery || "").trim();
+    return q ? `#/search?q=${encodeURIComponent(q)}` : "#/search";
+  }
+  if (ui.tab === "series" && ui.selectedSeriesId && ui.catalog) {
+    const s = ui.catalog.playlistById.get(ui.selectedSeriesId);
+    if (s) return `#/series/${seriesSlug(s)}`;
+  }
+  if (ui.tab === "series" && ui.selectedTopicId) {
+    return `#/topic/${encodeURIComponent(ui.selectedTopicId)}`;
+  }
+  if (ui.tab === "home") return "#/";
+  return `#/${ui.tab}`;
+}
+
+function syncRouteHash({ replace = false } = {}) {
+  const next = currentRouteHash();
+  if (window.location.hash === next) return;
+  if (replace) {
+    history.replaceState(null, "", next);
+  } else {
+    history.pushState(null, "", next);
+  }
+}
+
+function applyHashRoute(hashStr = window.location.hash) {
+  const raw = (hashStr || "").replace(/^#\/?/, "");
+  const [pathPart, queryPart] = raw.split("?");
+  const parts = (pathPart || "").split("/").filter(Boolean);
+  const first = (parts[0] || "").toLowerCase();
+  const second = parts.slice(1).join("/");
+
+  ui.showQueue = false;
+  ui.detailLimit = 30;
+
+  if (first === "search") {
+    const params = new URLSearchParams(queryPart || "");
+    ui.showSearch = true;
+    ui.searchQuery = params.get("q") || "";
+    ui.selectedSeriesId = null;
+    ui.selectedTopicId = null;
+    return true;
+  }
+
+  ui.showSearch = false;
+  if (first === "series") {
+    ui.tab = "series";
+    ui.selectedTopicId = null;
+    ui.selectedSeriesId = second ? resolveSeriesParam(second, ui.catalog) : null;
+    return true;
+  }
+  if (first === "topic" && second) {
+    ui.tab = "series";
+    ui.selectedSeriesId = null;
+    const tpId = decodeURIComponent(second);
+    ui.selectedTopicId = ui.catalog?.topics?.byId?.has(tpId) ? tpId : null;
+    return true;
+  }
+  if (VALID_TABS.has(first)) {
+    ui.tab = first;
+    ui.selectedSeriesId = null;
+    ui.selectedTopicId = null;
+    return true;
+  }
+
+  ui.tab = "home";
+  ui.selectedSeriesId = null;
+  ui.selectedTopicId = null;
+  return true;
+}
+
+function updateDocumentTitle(lang, t) {
+  const brand = t("brand");
+  if (ui.showSearch) {
+    document.title = `${t("searchLabel")} — ${brand}`;
+  } else if (ui.tab === "series" && ui.selectedSeriesId && ui.catalog) {
+    const s = ui.catalog.playlistById.get(ui.selectedSeriesId);
+    const name = s ? (lang === "fa" && s.titleFa ? s.titleFa : s.title) : t("seriesTitle");
+    document.title = `${name} — ${brand}`;
+  } else if (ui.tab === "series" && ui.selectedTopicId && ui.catalog) {
+    const tp = ui.catalog.topics.byId.get(ui.selectedTopicId);
+    const name = tp ? (lang === "fa" && tp.nameFa ? tp.nameFa : tp.name) : t("topicsTitle");
+    document.title = `${name} — ${brand}`;
+  } else if (ui.tab !== "home") {
+    document.title = `${t(`nav.${ui.tab}`)} — ${brand}`;
+  } else {
+    document.title = `${brand} — ${t("brandSub")}`;
+  }
+}
+
 let toastTimer = null;
 function showToast(message) {
   const el = document.getElementById("toast");
@@ -152,6 +265,7 @@ function render() {
   }
 
   const catalog = ui.catalog;
+  updateDocumentTitle(lang, t);
   const statsLabel = `${fmtNum(catalog.playlists.length, lang)} ${t("seriesUnit")} · ${fmtNum(catalog.episodes.length, lang)} ${t("shiurimUnit")}`;
 
   // 5-item primary navigation with Donate right in the middle (#3 of 5)
@@ -400,6 +514,7 @@ document.addEventListener("click", async (e) => {
     ui.selectedTopicId = null;
     ui.showSearch = false;
     ui.showQueue = false;
+    syncRouteHash();
     render();
     const mc = document.querySelector(".main-canvas");
     if (mc) mc.scrollTop = 0;
@@ -412,6 +527,7 @@ document.addEventListener("click", async (e) => {
     ui.selectedTopicId = null;
     ui.detailLimit = 30;
     ui.showSearch = false;
+    syncRouteHash();
     render();
     const mc = document.querySelector(".main-canvas");
     if (mc) mc.scrollTop = 0;
@@ -424,6 +540,7 @@ document.addEventListener("click", async (e) => {
     ui.selectedSeriesId = null;
     ui.detailLimit = 30;
     ui.showSearch = false;
+    syncRouteHash();
     render();
     const mc = document.querySelector(".main-canvas");
     if (mc) mc.scrollTop = 0;
@@ -433,6 +550,7 @@ document.addEventListener("click", async (e) => {
   if (action === "clear-subview") {
     ui.selectedSeriesId = null;
     ui.selectedTopicId = null;
+    syncRouteHash();
     render();
     return;
   }
@@ -481,6 +599,7 @@ document.addEventListener("click", async (e) => {
   if (action === "open-search") {
     ui.showSearch = true;
     ui.showQueue = false;
+    syncRouteHash();
     render();
     setTimeout(() => {
       const mobileInput = document.getElementById("mobile-search-input");
@@ -494,6 +613,7 @@ document.addEventListener("click", async (e) => {
   if (action === "close-search") {
     ui.showSearch = false;
     ui.searchQuery = "";
+    syncRouteHash();
     render();
     return;
   }
@@ -529,6 +649,7 @@ document.addEventListener("input", (e) => {
     if (!ui.showSearch) {
       ui.showSearch = true;
       ui.showQueue = false;
+      syncRouteHash();
       render();
       const refocused = document.getElementById(target.id);
       if (refocused) {
@@ -537,6 +658,7 @@ document.addEventListener("input", (e) => {
       }
       return;
     }
+    syncRouteHash({ replace: true });
     const body = document.getElementById("search-results-body");
     if (body) {
       const lang = library.lang;
@@ -559,13 +681,14 @@ document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
     ui.showSearch = true;
+    syncRouteHash();
     render();
     setTimeout(() => document.getElementById("global-search-input")?.focus(), 20);
     return;
   }
 
   if (e.key === "Escape") {
-    if (ui.showSearch) { ui.showSearch = false; ui.searchQuery = ""; render(); }
+    if (ui.showSearch) { ui.showSearch = false; ui.searchQuery = ""; syncRouteHash(); render(); }
     else if (ui.showFullPlayer) { ui.showFullPlayer = false; render(); }
     else if (ui.showQueue) { ui.showQueue = false; render(); }
     return;
@@ -576,6 +699,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "/") {
     e.preventDefault();
     ui.showSearch = true;
+    syncRouteHash();
     render();
     setTimeout(() => document.getElementById("global-search-input")?.focus(), 20);
   } else if (e.code === "Space" && player.current) {
@@ -599,6 +723,17 @@ downloads.subscribe(() => render());
 player.onState(() => render());
 player.onTime(() => syncTimeUI());
 
+// Browser Back/Forward & manual hash edits
+function onRouteChange() {
+  if (!ui.catalog) return;
+  applyHashRoute();
+  render();
+  const mc = document.querySelector(".main-canvas");
+  if (mc) mc.scrollTop = 0;
+}
+window.addEventListener("hashchange", onRouteChange);
+window.addEventListener("popstate", onRouteChange);
+
 // Bootstrap
 async function init() {
   applyThemeAndDirection();
@@ -607,6 +742,13 @@ async function init() {
     const catalog = await loadCatalog();
     ui.catalog = catalog;
     player.setCatalog(catalog);
+
+    // Apply URL hash route (#/donate, #/series/<slug>, #/topic/<id>, etc.)
+    if (window.location.hash) {
+      applyHashRoute();
+    } else {
+      syncRouteHash({ replace: true });
+    }
 
     // Handle deep link (?shiur=<id>&t=<seconds>)
     const params = new URLSearchParams(window.location.search);
