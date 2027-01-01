@@ -1502,7 +1502,6 @@ input[type="range"].scrubber::-moz-range-thumb {
   flex-direction: column;
   z-index: 50;
   overflow: hidden;
-  animation: fadeUp 0.16s ease-out;
 }
 
 .queue-head {
@@ -1543,7 +1542,6 @@ input[type="range"].scrubber::-moz-range-thumb {
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  animation: fadeUp 0.16s ease-out;
 }
 
 .search-overlay-head {
