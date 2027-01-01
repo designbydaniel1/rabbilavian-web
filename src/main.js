@@ -176,6 +176,36 @@ function applyThemeAndDirection() {
   root.dir = lang === "fa" ? "rtl" : "ltr";
 }
 
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function copyText(text, onDone) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(onDone, () => {
+      fallbackCopy(text);
+      onDone();
+    });
+    return;
+  }
+  fallbackCopy(text);
+  onDone();
+}
+
 function shareEpisode(ep, t) {
   const url = new URL(window.location.href);
   url.searchParams.set("shiur", ep.id);
@@ -189,10 +219,7 @@ function shareEpisode(ep, t) {
     navigator.share({ title: ep.title, text: `${ep.title} — Rabbi Lavian`, url: shareUrl }).catch(() => {});
     return;
   }
-  navigator.clipboard?.writeText(shareUrl).then(
-    () => showToast(t("toastLinkCopied")),
-    () => showToast(t("toastLinkCopied"))
-  );
+  copyText(shareUrl, () => showToast(t("toastLinkCopied")));
 }
 
 function shareApp(t) {
@@ -201,10 +228,7 @@ function shareApp(t) {
     navigator.share({ title: "Rabbi Lavian", text: "Listen to Rabbi Lavian's shiurim", url: shareUrl }).catch(() => {});
     return;
   }
-  navigator.clipboard?.writeText(shareUrl).then(
-    () => showToast(t("toastLinkCopied")),
-    () => showToast(t("toastLinkCopied"))
-  );
+  copyText(shareUrl, () => showToast(t("toastLinkCopied")));
 }
 
 /** Lightweight live DOM tick so audio time updates never disturb focus or scroll */
@@ -631,8 +655,7 @@ document.addEventListener("click", async (e) => {
   }
 
   if (action === "copy-zelle" && LINKS.zelleEmail) {
-    navigator.clipboard?.writeText(LINKS.zelleEmail);
-    showToast(t("toastZelleCopied"));
+    copyText(LINKS.zelleEmail, () => showToast(t("toastZelleCopied")));
   }
 });
 
@@ -695,6 +718,12 @@ document.addEventListener("keydown", (e) => {
   }
 
   if (typing) return;
+
+  if ((e.key === "Enter" || e.key === " ") && e.target?.matches?.('[role="link"][data-action]')) {
+    e.preventDefault();
+    e.target.click();
+    return;
+  }
 
   if (e.key === "/") {
     e.preventDefault();

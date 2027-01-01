@@ -157,6 +157,7 @@ a {
 .app-shell {
   display: flex;
   flex-direction: column;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background: var(--bg);
@@ -1434,6 +1435,22 @@ input[type="range"].scrubber::-webkit-slider-thumb {
   border-radius: 999px;
   background: var(--blue);
   margin-top: -4.5px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+input[type="range"].scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  border: none;
+}
+
+input[type="range"].scrubber::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: var(--blue);
+  border: none;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
